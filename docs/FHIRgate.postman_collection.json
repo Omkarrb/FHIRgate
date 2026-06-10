@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "FHIRgate",
+    "description": "HL7 v2 ADT to ISiK FHIR conformance readiness gate (demonstrator).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Ingest ADT (validate)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "MSH|^~\\&|KIS|KH-MAGDEBURG|FHIRGATE|FHIRGATE|20260609101500||ADT^A01|MSG-READY|P|2.5\nEVN|A01|20260609101500\nPID|1||10000001^^^KH-MAGDEBURG^MR||Mustermann^Erika^^^Frau||19850312|F|||Teststrasse 1^^Magdeburg^^39104^DE\nPV1|1|I|STA1^101^1^KH-MAGDEBURG|||||||0100|||||||||V00001^^^KH-MAGDEBURG|||||||||||||||||||||||||20260609101500\nDG1|1||M17.0^Primaere Gonarthrose^I10|Primaere Gonarthrose||F"
+        },
+        "url": "{{baseUrl}}/api/v1/ingest"
+      }
+    },
+    {
+      "name": "List runs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/runs"
+      }
+    },
+    {
+      "name": "Get run",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/runs/1"
+      }
+    },
+    {
+      "name": "Explain run defects",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/runs/1/explain"
+      }
+    }
+  ]
+}

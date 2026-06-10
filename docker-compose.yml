@@ -1,0 +1,59 @@
+# Full stack:  docker compose up --build
+#   api :8000 · dashboard :8501 · validator (official HL7 validator as an HTTP service) · postgres
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fhirgate
+      POSTGRES_PASSWORD: fhirgate
+      POSTGRES_DB: fhirgate
+    volumes:
+      - fhirgate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fhirgate"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  validator:
+    build: ./validator
+    entrypoint: ["python3", "/validator/server.py"]
+    environment:
+      PORT: "8080"
+    volumes:
+      - fhirgate_fhircache:/root/.fhir
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/health').status==200 else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://fhirgate:fhirgate@db:5432/fhirgate
+      VALIDATOR_URL: http://validator:8080/validate
+      APP_ENV: development
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      validator:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  fhirgate_pgdata:
+  fhirgate_fhircache:

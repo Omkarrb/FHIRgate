@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Private build log — kept local, not published to GitHub
+/CONTEXT_README.md
+
+# Local DB / data / artifacts
+*.db
+data/cache/
+artifacts/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# FHIR validator
+validator_cli.jar
+.fhir/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
